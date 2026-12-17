@@ -1,8 +1,9 @@
 # Simple File Management System (Notes App)
 
-A small full-stack web app for managing text notes. Users can create, view, search, edit and delete notes, with a confirmation prompt before anything is deleted.
+A small full-stack web app for managing text notes. Users can create, view, search, sort, edit and delete notes, with a confirmation prompt before anything is deleted.
 
 **Live demo:** [https://simple-file-management-system-lpqk.onrender.com](https://simple-file-management-system-lpqk.onrender.com)
+
 Note: the free hosting plan resets the database when the service restarts, and the first load can take about a minute.
 
 ![Main view](docs/screenshot-main.png)
@@ -11,13 +12,16 @@ Note: the free hosting plan resets the database when the service restarts, and t
 ## Features
 
 - Create a note with a title and content
-- View all notes in a responsive card grid, newest changes first
+- View all notes in a responsive card grid
 - Edit an existing note (the form switches to edit mode)
 - Delete a note, with a confirmation dialog (also closes with Esc)
 - Live search by title or content
-- Input validation on both the client and the server
+- Sort by recently updated, oldest first, or title A to Z
+- Light and dark theme with a toggle, remembered between visits
+- Pop-up messages after adding, updating or deleting a note
+- Character counters and input validation on both the client and the server
 - Loading, empty and error states
-- Animated card transitions, hover effects and a mobile-friendly layout
+- Purple glass-style design with animated cards, hover effects and a mobile-friendly layout
 
 ## Tech stack
 
@@ -33,7 +37,7 @@ The frontend uses modern JavaScript throughout (ES modules, `async`/`await`, des
 
 ## Run locally
 
-Requires Node.js 22.13 or newer (the built-in SQLite module is used).
+Requires Node.js 22.13 or newer (the built-in SQLite module is used). Node prints a warning that SQLite is experimental. This is expected.
 
 ```bash
 npm install
@@ -89,8 +93,9 @@ server/
   db.js           SQLite connection and schema
   api.test.js     API tests
 client/
-  src/App.vue                      page, state and API calls
+  src/App.vue                      page, state, sorting, theme and API calls
   src/api.js                       fetch wrapper (async/await)
+  src/style.css                    theme colours, layout and animations
   src/components/NoteForm.vue      create and edit form
   src/components/NoteCard.vue      one note
   src/components/ConfirmDialog.vue delete confirmation
@@ -98,35 +103,48 @@ client/
 
 ## Deployment
 
-The app is one Node service. On Railway or Render, create a new service from this GitHub repo and set:
+The app is one Node service, deployed on Render from this GitHub repo with:
 
 - Build command: `npm install && npm run build`
 - Start command: `npm start`
-- Optional: add a persistent volume mounted at `/app/data` (or set `DB_PATH` to a path on the volume). Without a volume, notes reset whenever the service redeploys.
+- Environment variable: `NODE_VERSION=22`
+
+## Known limitations
+
+- The free Render plan has no permanent disk, so the SQLite file is wiped whenever the service restarts or redeploys. Notes added on the live demo will not last. Running locally or with Docker keeps notes in `data/notes.db` (or the Docker volume).
+- To keep data on a hosted service, I would either attach a persistent disk (paid) or move to a hosted database such as Postgres. The data access is in `server/db.js` and `server/app.js`, so that change is contained in the backend.
+- `node:sqlite` is marked experimental in Node, which is why a warning appears at startup.
 
 ## Development Process
 
-I used AI tools (Claude) to help build this project. Below are examples of how I used it and what I did with the output.
+I used Claude to help me build this project. I did not write every line by hand, so I want to be honest about how I used it. These are three examples of what I asked, what I got, and what I did with it.
 
-> TODO before submitting: replace each block below with your own real prompt and what you actually changed. Keep it honest. Delete this note.
+### Example 1: Building the first version
 
-### Example 1: Project structure and API
+**Prompt:** I pasted the whole task brief into Claude and asked it to help me build the app.
 
-- **Prompt:** [paste the exact prompt you gave, e.g. "Build a notes app with Vue 3, Express and SQLite with full CRUD, as described in this task..."]
-- **AI output:** [one or two sentences on what it generated, e.g. an Express API with SQLite, validation and a Vue frontend]
-- **How I verified it:** [e.g. read through every route, ran `npm test`, tested create/edit/delete in the browser, checked what happens with an empty title]
-- **What I changed and why:** [e.g. changed the title limit, added X, removed Y, because ...]
+**What it gave me:** An Express API with SQLite and input checks, a Vue frontend with a form, note cards, search and a delete pop-up, some API tests, a Dockerfile and a first README.
 
-### Example 2: UI design
+**What I did with it:** I ran `npm test` and all 5 tests passed. Then I opened the app and tried everything myself, including saving a note with an empty title. I noticed the form still showed the old text after I added a note, so it was easy to create a duplicate by mistake. I sent Claude a screenshot and it agreed this was a bug.
 
-- **Prompt:** [your prompt about the look, e.g. a modern card layout with animations]
-- **AI output:** [what it gave you]
-- **How I verified or modified it:** [e.g. tested on a phone width, changed colours, simplified a part]
-- **Why:** [your reasoning]
+**What changed and why:** The form now clears after a note is saved. If saving fails, it keeps what I typed so I do not lose it. I tested adding, editing and a failed save again to make sure it worked.
 
-### Example 3: [Another place you used AI, e.g. Dockerfile or debugging]
+### Example 2: Fixing an install error on my laptop
 
-- **Prompt:** [...]
-- **AI output:** [...]
-- **How I verified or modified it:** [...]
-- **Why:** [...]
+**Prompt:** I pasted the full `npm install` error from my terminal and told Claude it appeared after I opened the project folder.
+
+**What it gave me:** Claude explained that the database package it first used, `better-sqlite3`, had no ready-made version for Node 24 on Windows. npm tried to build it, and that needs Python and C++ tools I do not have. It switched the project to Node's built-in `node:sqlite` and updated the database file, `package.json`, the Dockerfile and this README.
+
+**What I did with it:** I deleted the old folder, used the new version, then ran `npm install`, `npm test` and `npm start`. I also checked that my notes were still there after restarting the server.
+
+**Why I accepted it:** Asking everyone who clones the repo to install C++ tools for a small notes app is not a good setup. The trade-off is that `node:sqlite` is experimental and needs Node 22.13 or newer, so I wrote that down above.
+
+### Example 3: Making the design better
+
+**Prompt:** I told Claude the site looked too plain, that I wanted to keep purple, and that I was open to suggestions.
+
+**What it gave me:** A purple redesign with a soft moving background, a different accent colour on each note, a light and dark theme button, pop-up messages, a sort menu, character counters and an empty state.
+
+**What I did with it:** I tried the theme button, sorting, search, add, edit and delete on localhost. I also made the browser window narrow to check the layout on a small screen, then deployed it to Render.
+
+**Why I accepted it:** The brief says a simple UI is fine, so my first priority was that the notes features kept working. I was happy with the new look because it only changed the CSS and Vue files and did not need any extra libraries.
