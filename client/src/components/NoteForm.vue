@@ -33,10 +33,10 @@ function submit() {
   <form class="form card" @submit.prevent="submit">
     <h2>{{ isEditing ? 'Edit note' : 'New note' }}</h2>
 
-    <label for="title">Title</label>
+    <label for="title">Title <span class="counter">{{ title.length }}/120</span></label>
     <input id="title" v-model="title" maxlength="120" placeholder="e.g. Project ideas" autocomplete="off" />
 
-    <label for="content">Content</label>
+    <label for="content">Content <span class="counter">{{ content.length }}/10000</span></label>
     <textarea id="content" v-model="content" rows="6" maxlength="10000" placeholder="Write your note here..." />
 
     <div class="actions">
