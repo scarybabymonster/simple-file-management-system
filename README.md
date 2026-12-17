@@ -2,7 +2,8 @@
 
 A small full-stack web app for managing text notes. Users can create, view, search, edit and delete notes, with a confirmation prompt before anything is deleted.
 
-**Live demo:** [ADD YOUR DEPLOYED URL HERE]
+**Live demo:** [https://simple-file-management-system-lpqk.onrender.com](https://simple-file-management-system-lpqk.onrender.com)
+Note: the free hosting plan resets the database when the service restarts, and the first load can take about a minute.
 
 ![Main view](docs/screenshot-main.png)
 ![Delete confirmation](docs/screenshot-delete-dialog.png)
