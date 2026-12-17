@@ -1,0 +1,10 @@
+services:
+  notes:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      - notes-data:/app/data   # keeps the SQLite file between restarts
+
+volumes:
+  notes-data:
