@@ -62,15 +62,6 @@ npm test
 
 The tests start the API against an in-memory database and cover create, read, update, delete, validation errors, missing notes, bad ids and malformed JSON.
 
-## Run with Docker
-
-```bash
-docker compose up --build
-# open http://localhost:3000
-```
-
-Notes are kept in a Docker volume, so they survive restarts.
-
 ## API
 
 | Method | Endpoint | Description |
@@ -111,7 +102,7 @@ The app is one Node service, deployed on Render from this GitHub repo with:
 
 ## Known limitations
 
-- The free Render plan has no permanent disk, so the SQLite file is wiped whenever the service restarts or redeploys. Notes added on the live demo will not last. Running locally or with Docker keeps notes in `data/notes.db` (or the Docker volume).
+- The free Render plan has no permanent disk, so the SQLite file is wiped whenever the service restarts or redeploys. Notes added on the live demo will not last. Running locally keeps notes in data/notes.db.
 - To keep data on a hosted service, I would either attach a persistent disk (paid) or move to a hosted database such as Postgres. The data access is in `server/db.js` and `server/app.js`, so that change is contained in the backend.
 - `node:sqlite` is marked experimental in Node, which is why a warning appears at startup.
 
